@@ -12,6 +12,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * code but only required in development and suggested: the bundle registers the commands, the administration, its
  * menu and the robot verdict filter only when their packages are there. The `service()` function of the container
  * configurator is not seen as declared by `symfony/dependency-injection` although that package defines it.
+ *
+ * `symfony/property-access` and `symfony/property-info` are never named by the code: the Serializer's `ObjectNormalizer`
+ * needs them to read the query strings `#[MapQueryString]` maps.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -27,4 +30,5 @@ return new Configuration()
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreUnknownFunctions([
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
-    ]);
+    ])
+    ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info'], [ErrorType::UNUSED_DEPENDENCY]);

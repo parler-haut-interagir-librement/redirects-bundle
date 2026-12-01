@@ -13,6 +13,12 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*public function __construct\\(int \\$page = 1\\).*',
+                ],
+            ],
             // `preg_replace_callback()` and `stream_get_contents()` give `null` or `false` only on an error that the
             // patterns and the memory stream cannot meet: the cast to a string changes nothing that can be observed.
             'CastString' => [

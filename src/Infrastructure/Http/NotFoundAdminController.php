@@ -8,7 +8,9 @@ use Phil\RedirectsBundle\Domain\Contract\NotFoundLogRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 /**
  * The 404 log in the administration: the paths not found, the most requested first, each with the button that opens
@@ -24,11 +26,11 @@ final readonly class NotFoundAdminController
     ) {
     }
 
-    public function list(Request $request): Response
+    public function list(Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $this->guard->denyUnlessGranted();
         $search = $this->guard->search($request);
-        $page = $this->guard->page($request);
+        $page = $query->page;
 
         return $this->guard->render('not_found', [
             'entries' => $this->log->page(($page - 1) * RedirectAdminController::PAGE_SIZE, RedirectAdminController::PAGE_SIZE, $search),

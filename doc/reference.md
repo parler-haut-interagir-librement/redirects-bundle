@@ -41,6 +41,7 @@
 | `Infrastructure\Http\AdminGuard` | The role, the token, the layout of the administration |
 | `Infrastructure\Http\RedirectAdminController` | The redirects in the administration |
 | `Infrastructure\Http\NotFoundAdminController` | The 404 log in the administration |
+| `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\Http\TransferAdminController` | The CSV download and upload |
 | `Infrastructure\Console\ImportRedirectsCommand` | `phil:redirects:import` |
 | `Infrastructure\Console\ExportRedirectsCommand` | `phil:redirects:export` |

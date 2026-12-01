@@ -4,6 +4,21 @@ All notable changes to `phil/redirects-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.1.3-alpha - 2026-12-01
+
+### Changed
+
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+
+### Fixed
+
+- The lists of the redirects and of the 404 log read `?page=` into `PageQuery` with `#[MapQueryString]` and
+  `skip_invalid_attributes`: a value that is not a whole number (`?page=abc`, `?page[]=2`) shows the first page instead
+  of answering 400, a page below 1 the first, and a page above 100 000 the 100 000th, so that the offset of the query
+  stays bounded. `AdminGuard::page()` is gone.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Changed

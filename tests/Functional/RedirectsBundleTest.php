@@ -76,4 +76,29 @@ final class RedirectsBundleTest extends FunctionalTestCase
         $list = $this->request('GET', '/admin/redirects/?done=created', ['X-Roles' => 'ROLE_EDITOR', 'Accept-Language' => 'fr']);
         self::assertStringContainsString('/old-page', (string) $list->getContent());
     }
+
+    public function testTheListsReadTheirPageAsAWholeNumberWithinBounds(): void
+    {
+        $this->request('GET', '/gone-page');
+        $this->post('/admin/redirects/new', ['source' => '/old-page', 'kind' => 'exact', 'target' => '/page/new', 'status' => '301', 'query' => 'drop', 'enabled' => '1']);
+
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $query = '?page'.('[' === ($page[0] ?? '') ? $page : '='.$page);
+            $list = $this->request('GET', '/admin/redirects/'.$query, ['X-Roles' => 'ROLE_EDITOR']);
+            self::assertSame(200, $list->getStatusCode(), 'not a page of the redirects, the first: '.$page);
+            self::assertStringContainsString('/old-page<', (string) $list->getContent());
+            $log = $this->request('GET', '/admin/redirects/not-found'.$query, ['X-Roles' => 'ROLE_EDITOR']);
+            self::assertSame(200, $log->getStatusCode(), 'not a page of the 404 log, the first: '.$page);
+            self::assertStringContainsString('/gone-page<', (string) $log->getContent());
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $list = $this->request('GET', '/admin/redirects/?page='.$page, ['X-Roles' => 'ROLE_EDITOR']);
+            self::assertSame(200, $list->getStatusCode(), 'a page of the redirects past the last: '.$page);
+            self::assertStringNotContainsString('/old-page<', (string) $list->getContent());
+            $log = $this->request('GET', '/admin/redirects/not-found?page='.$page, ['X-Roles' => 'ROLE_EDITOR']);
+            self::assertSame(200, $log->getStatusCode(), 'a page of the 404 log past the last: '.$page);
+            self::assertStringNotContainsString('/gone-page<', (string) $log->getContent());
+        }
+    }
 }

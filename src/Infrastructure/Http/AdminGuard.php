@@ -75,14 +75,6 @@ final readonly class AdminGuard
     }
 
     /**
-     * The page of a list, the first for anything else than a whole number from 1.
-     */
-    public function page(Request $request): int
-    {
-        return max(1, $request->query->getInt('page'));
-    }
-
-    /**
      * @param array<string, mixed> $context
      */
     public function render(string $template, array $context = [], int $status = Response::HTTP_OK): Response

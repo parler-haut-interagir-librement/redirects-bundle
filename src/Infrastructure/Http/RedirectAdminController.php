@@ -19,7 +19,9 @@ use Phil\RedirectsBundle\Domain\ValueObject\NotFoundEntry;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 /**
  * The redirects in the administration: the list with its search, the form that creates or changes one — opened from a
@@ -50,11 +52,11 @@ final readonly class RedirectAdminController
     ) {
     }
 
-    public function list(Request $request): Response
+    public function list(Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $this->guard->denyUnlessGranted();
         $search = $this->guard->search($request);
-        $page = $this->guard->page($request);
+        $page = $query->page;
         $done = $request->query->getString('done');
 
         return $this->guard->render('list', [

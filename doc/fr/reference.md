@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbcd4da39707cbc9a4f236727d6b8b0d756c889e3966a1c3f64ae08ac59e58c2 -->
+<!-- phil-dev source-sha256=621aa1404c39ec3d561e59d4d9c4b17db40f32dcfdd23b93a3a9fb8545a65928 -->
 # Référence
 
 | Type | Rôle |
@@ -42,6 +42,7 @@
 | `Infrastructure\Http\AdminGuard` | Le rôle, le jeton, la mise en page de l'administration |
 | `Infrastructure\Http\RedirectAdminController` | Les redirections dans l'administration |
 | `Infrastructure\Http\NotFoundAdminController` | Le journal des 404 dans l'administration |
+| `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Infrastructure\Http\TransferAdminController` | Le téléchargement et le téléversement CSV |
 | `Infrastructure\Console\ImportRedirectsCommand` | `phil:redirects:import` |
 | `Infrastructure\Console\ExportRedirectsCommand` | `phil:redirects:export` |

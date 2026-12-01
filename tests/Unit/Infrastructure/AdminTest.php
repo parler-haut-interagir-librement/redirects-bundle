@@ -11,18 +11,23 @@ use Phil\RedirectsBundle\Domain\ValueObject\SourcePattern;
 use Phil\RedirectsBundle\Domain\ValueObject\Target;
 use Phil\RedirectsBundle\Infrastructure\Http\AdminGuard;
 use Phil\RedirectsBundle\Infrastructure\Http\NotFoundAdminController;
+use Phil\RedirectsBundle\Infrastructure\Http\PageQuery;
 use Phil\RedirectsBundle\Infrastructure\Http\RedirectAdminController;
 use Phil\RedirectsBundle\Tests\Unit\Fixture\AdminKit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
+#[CoversClass(PageQuery::class)]
 #[CoversClass(AdminGuard::class)]
 #[CoversClass(RedirectAdminController::class)]
 #[CoversClass(NotFoundAdminController::class)]
@@ -34,7 +39,7 @@ final class AdminTest extends TestCase
         $kit->redirects->create(new RedirectRule(SourcePattern::exact('/alpha', 'h.example'), Target::url('/one'), locale: 'fr'));
         $kit->redirects->create(new RedirectRule(SourcePattern::exact('/beta'), Target::url('/two')), false);
 
-        $response = $kit->redirectsController()->list(Request::create('/?done=created'));
+        $response = $kit->redirectsController()->list(Request::create('/?done=created'), new PageQuery());
         $html = (string) $response->getContent();
 
         self::assertSame(200, $response->getStatusCode());
@@ -47,7 +52,7 @@ final class AdminTest extends TestCase
         self::assertSame(1, preg_match('/name="_token" value="([^"]+)"/', $html, $token));
         self::assertTrue($kit->csrf->isTokenValid(new CsrfToken(AdminGuard::CSRF_TOKEN_ID, $token[1])));
 
-        $searched = (string) $kit->redirectsController()->list(Request::create('/?q=+bet&done=hacked'))->getContent();
+        $searched = (string) $kit->redirectsController()->list(Request::create('/?q=+bet&done=hacked'), new PageQuery())->getContent();
         self::assertStringNotContainsString('/alpha', $searched);
         self::assertStringContainsString('/beta', $searched);
         self::assertStringContainsString('value="bet"', $searched);
@@ -63,21 +68,21 @@ final class AdminTest extends TestCase
             $kit->redirects->create(new RedirectRule(SourcePattern::exact('/page-'.$index), Target::url('/x')));
         }
 
-        $first = (string) $kit->redirectsController()->list(Request::create('/'))->getContent();
+        $first = (string) $kit->redirectsController()->list(Request::create('/'), new PageQuery())->getContent();
         self::assertStringContainsString('Page 1 of 2', $first);
         self::assertStringContainsString('/page-50<', $first);
         self::assertStringNotContainsString('/page-0<', $first);
 
-        $second = (string) $kit->redirectsController()->list(Request::create('/?page=2'))->getContent();
+        $second = (string) $kit->redirectsController()->list(Request::create('/?page=2'), new PageQuery(2))->getContent();
         self::assertStringContainsString('/page-0<', $second);
         self::assertStringContainsString('rel="prev"', $second);
-        self::assertStringContainsString('/page-0<', (string) $kit->redirectsController()->list(Request::create('/?page=-3&q=page-0'))->getContent());
-        self::assertStringContainsString('Page 1 of 2', (string) $kit->redirectsController()->list(Request::create('/?page=0'))->getContent());
+        self::assertStringContainsString('/page-0<', (string) $kit->redirectsController()->list(Request::create('/?page=-3&q=page-0'), new PageQuery(-3))->getContent());
+        self::assertStringContainsString('Page 1 of 2', (string) $kit->redirectsController()->list(Request::create('/?page=0'), new PageQuery(0))->getContent());
     }
 
     public function testTheAdministrationIsInFrench(): void
     {
-        $html = (string) new AdminKit(locale: 'fr')->redirectsController()->list(Request::create('/'))->getContent();
+        $html = (string) new AdminKit(locale: 'fr')->redirectsController()->list(Request::create('/'), new PageQuery())->getContent();
 
         self::assertStringContainsString('Aucune redirection pour l’instant.', $html);
     }
@@ -87,7 +92,7 @@ final class AdminTest extends TestCase
         $kit = new AdminKit();
 
         try {
-            $kit->redirectsController([])->list(Request::create('/'));
+            $kit->redirectsController([])->list(Request::create('/'), new PageQuery());
             self::fail('Expected a denial');
         } catch (AccessDeniedException $accessDeniedException) {
             self::assertSame(['ROLE_EDITOR'], $accessDeniedException->getAttributes());
@@ -209,10 +214,12 @@ final class AdminTest extends TestCase
 
         self::assertSame('oth', $guard->search(Request::create('/?q=+oth+')));
         self::assertSame(str_repeat('é', 200), $guard->search(Request::create('/?q='.rawurlencode(str_repeat('é', 201)))));
-        self::assertSame(1, $guard->page(Request::create('/')));
-        self::assertSame(1, $guard->page(Request::create('/?page=0')));
-        self::assertSame(1, $guard->page(Request::create('/?page=-4')));
-        self::assertSame(3, $guard->page(Request::create('/?page=3')));
+        self::assertSame(1, new PageQuery()->page);
+        self::assertSame(1, new PageQuery(0)->page);
+        self::assertSame(1, new PageQuery(-4)->page);
+        self::assertSame(3, new PageQuery(3)->page);
+        self::assertSame(PageQuery::MAX_PAGE, new PageQuery(PageQuery::MAX_PAGE)->page);
+        self::assertSame(PageQuery::MAX_PAGE, new PageQuery(PageQuery::MAX_PAGE + 1)->page);
     }
 
     public function testARefusalIsShownOnTheForm(): void
@@ -316,7 +323,7 @@ final class AdminTest extends TestCase
         $kit->log->entries[1] = new NotFoundEntry(1, 'h.example', '/missing', 7, new DateTimeImmutable('2026-01-02 03:04'), new DateTimeImmutable('2026-02-03 04:05'), 'from.example');
         $kit->log->entries[2] = new NotFoundEntry(2, 'h.example', '/other', 1, new DateTimeImmutable(), new DateTimeImmutable());
 
-        $html = (string) $kit->notFoundController()->list(Request::create('/not-found?done=deleted'))->getContent();
+        $html = (string) $kit->notFoundController()->list(Request::create('/not-found?done=deleted'), new PageQuery())->getContent();
         self::assertStringContainsString('<code>/missing</code>', $html);
         self::assertStringContainsString('2026-01-02 03:04', $html);
         self::assertStringContainsString('2026-02-03 04:05', $html);
@@ -324,7 +331,7 @@ final class AdminTest extends TestCase
         self::assertStringContainsString('/new?from=1', $html);
         self::assertStringContainsString('The path was removed from the log.', $html);
 
-        $searched = (string) $kit->notFoundController()->list(Request::create('/not-found?q=oth&page=-1&done=other'))->getContent();
+        $searched = (string) $kit->notFoundController()->list(Request::create('/not-found?q=oth&page=-1&done=other'), new PageQuery(-1))->getContent();
         self::assertStringNotContainsString('/missing', $searched);
         self::assertStringNotContainsString('role="status"', $searched);
 
@@ -338,7 +345,7 @@ final class AdminTest extends TestCase
     public function testThe404LogNeedsTheRole(): void
     {
         $this->expectException(AccessDeniedException::class);
-        new AdminKit()->notFoundController([])->list(Request::create('/not-found'));
+        new AdminKit()->notFoundController([])->list(Request::create('/not-found'), new PageQuery());
     }
 
     public function testThe404LogIsPaged(): void
@@ -349,7 +356,27 @@ final class AdminTest extends TestCase
             $kit->log->entries[$index] = new NotFoundEntry($index, 'h.example', '/p'.$index.'/', 1, new DateTimeImmutable(), new DateTimeImmutable());
         }
 
-        self::assertStringContainsString('/p51/', (string) $kit->notFoundController()->list(Request::create('/not-found?page=2'))->getContent());
-        self::assertStringNotContainsString('/p51/', (string) $kit->notFoundController()->list(Request::create('/not-found'))->getContent());
+        self::assertStringContainsString('/p51/', (string) $kit->notFoundController()->list(Request::create('/not-found?page=2'), new PageQuery(2))->getContent());
+        self::assertStringNotContainsString('/p51/', (string) $kit->notFoundController()->list(Request::create('/not-found'), new PageQuery())->getContent());
+    }
+
+    public function testTheRedirectsPageSkipsWhatTheQueryStringCannotRead(): void
+    {
+        new AdminKit()->redirectsController()->list(Request::create('/'), new PageQuery());
+
+        $attributes = new ReflectionMethod(RedirectAdminController::class, 'list')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
+    }
+
+    public function testTheNotFoundPageSkipsWhatTheQueryStringCannotRead(): void
+    {
+        new AdminKit()->notFoundController()->list(Request::create('/not-found'), new PageQuery());
+
+        $attributes = new ReflectionMethod(NotFoundAdminController::class, 'list')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }
