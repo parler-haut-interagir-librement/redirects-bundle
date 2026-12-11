@@ -320,7 +320,7 @@ final class AdminTest extends TestCase
     public function testThe404Log(): void
     {
         $kit = new AdminKit();
-        $kit->log->entries[1] = new NotFoundEntry(1, 'h.example', '/missing', 7, new DateTimeImmutable('2026-01-02 03:04'), new DateTimeImmutable('2026-02-03 04:05'), 'from.example');
+        $kit->log->entries[1] = new NotFoundEntry(1, 'h.example', '/missing', 7, new DateTimeImmutable('2026-01-02 03:04 UTC'), new DateTimeImmutable('2026-02-03 04:05 UTC'), 'from.example');
         $kit->log->entries[2] = new NotFoundEntry(2, 'h.example', '/other', 1, new DateTimeImmutable(), new DateTimeImmutable());
 
         $html = (string) $kit->notFoundController()->list(Request::create('/not-found?done=deleted'), new PageQuery())->getContent();

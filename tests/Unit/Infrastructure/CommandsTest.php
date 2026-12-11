@@ -135,7 +135,7 @@ final class CommandsTest extends TestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         self::assertStringContainsString('7 path(s) removed from the 404 log.', $tester->getDisplay());
-        self::assertEquals(new DateTimeImmutable('2026-01-31 10:00:00'), $kit->log->purgedBefore);
+        self::assertEquals(new DateTimeImmutable('2026-01-31 10:00:00 UTC'), $kit->log->purgedBefore);
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--older-than' => '0']));
         self::assertEquals($kit->clock->now(), $kit->log->purgedBefore);
