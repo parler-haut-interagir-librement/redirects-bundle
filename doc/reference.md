@@ -47,5 +47,5 @@
 | `Infrastructure\Console\ExportRedirectsCommand` | `phil:redirects:export` |
 | `Infrastructure\Console\CheckRedirectsCommand` | `phil:redirects:check` |
 | `Infrastructure\Console\PurgeNotFoundCommand` | `phil:redirects:purge-404` |
-| `Infrastructure\EasyAdmin\RedirectsAdmin` | The links of an EasyAdmin menu |
+| `Infrastructure\EasyAdmin\RedirectsAdmin` | The links of an EasyAdmin menu, the layout and the routes of the pages on a dashboard |
 | `Infrastructure\BotDetection\RobotVerdictFilter` | Ignores a request with the robot verdict |

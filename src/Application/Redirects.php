@@ -62,10 +62,13 @@ final readonly class Redirects
     }
 
     /**
+     * @param bool $mayWriteRegex whether the author holds the role of regular expressions
+     *
      * @throws RedirectRefused
      */
-    public function create(RedirectRule $rule, bool $enabled = true): Redirect
+    public function create(RedirectRule $rule, bool $enabled = true, bool $mayWriteRegex = true): Redirect
     {
+        $this->assertRegexWriter($mayWriteRegex, MatchKind::Regex === $rule->source->kind);
         $this->admit($rule, $enabled, null, $this->stored(), $this->tables->fresh());
         $redirect = new Redirect($rule, $enabled, $this->clock->now());
         $this->repository->save($redirect);
@@ -75,27 +78,36 @@ final readonly class Redirects
     }
 
     /**
+     * Changing a regular expression, or turning a rule into one, needs the role, checked on the redirect read here.
+     *
+     * @param bool $mayWriteRegex whether the author holds the role of regular expressions
+     *
      * @throws RedirectNotFound
      * @throws RedirectRefused
      */
-    public function update(int $id, RedirectRule $rule, bool $enabled): Redirect
+    public function update(int $id, RedirectRule $rule, bool $enabled, bool $mayWriteRegex = true): Redirect
     {
         $redirect = $this->get($id);
-        $this->admit($rule, $enabled, $redirect, $this->stored(), $this->tables->fresh());
-        $redirect->change($rule, $enabled, $this->clock->now());
-        $this->repository->save($redirect);
-        $this->tables->invalidate();
+        $this->assertRegexWriter($mayWriteRegex, MatchKind::Regex === $redirect->rule()->source->kind || MatchKind::Regex === $rule->source->kind);
 
-        return $redirect;
+        return $this->replace($redirect, $rule, $enabled);
     }
 
     /**
+     * Enabling a regular expression needs the role, checked on the very redirect that is saved; disabling one does
+     * not, so that anyone of the administration can stop it.
+     *
+     * @param bool $mayWriteRegex whether the author holds the role of regular expressions
+     *
      * @throws RedirectNotFound
      * @throws RedirectRefused
      */
-    public function enable(int $id, bool $enabled): Redirect
+    public function enable(int $id, bool $enabled, bool $mayWriteRegex = true): Redirect
     {
-        return $this->update($id, $this->get($id)->rule(), $enabled);
+        $redirect = $this->get($id);
+        $this->assertRegexWriter($mayWriteRegex, $enabled && MatchKind::Regex === $redirect->rule()->source->kind);
+
+        return $this->replace($redirect, $redirect->rule(), $enabled);
     }
 
     /**
@@ -198,6 +210,29 @@ final readonly class Redirects
     }
 
     /**
+     * @throws RedirectRefused
+     */
+    private function assertRegexWriter(bool $mayWriteRegex, bool $regex): void
+    {
+        if ($regex && !$mayWriteRegex) {
+            throw RedirectRefused::because('regex_role', 'Writing a regular expression needs a role you do not have.');
+        }
+    }
+
+    /**
+     * @throws RedirectRefused
+     */
+    private function replace(Redirect $redirect, RedirectRule $rule, bool $enabled): Redirect
+    {
+        $this->admit($rule, $enabled, $redirect, $this->stored(), $this->tables->fresh());
+        $redirect->change($rule, $enabled, $this->clock->now());
+        $this->repository->save($redirect);
+        $this->tables->invalidate();
+
+        return $redirect;
+    }
+
+    /**
      * @param array<string, Redirect> $stored the stored redirects by source and locale
      *
      * @return RedirectTable the table with the redirect in force
@@ -209,7 +244,8 @@ final readonly class Redirects
         $this->allowed($rule);
         $taken = $stored[$this->keyOf($rule)] ?? null;
 
-        if ($taken instanceof Redirect && $taken !== $replaced) {
+        // By id: the store reads the redirect being replaced again, as another object.
+        if ($taken instanceof Redirect && $taken->id() !== $replaced?->id()) {
             throw RedirectRefused::because('duplicate', 'A redirect from "%source%" already exists.', ['%source%' => $rule->source->path]);
         }
 

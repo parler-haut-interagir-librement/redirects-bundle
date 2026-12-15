@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48d5922117cdbb694d661b66f2d63e48e13d6070055ea50dcb584b263fc122d1 -->
+<!-- phil-dev source-sha256=090677d12850a84e3a690283579f01e8e1f53fc360d6ce161d24af6290c00152 -->
 # phil/redirects-bundle
 
 **Des redirections pour Symfony, gérées depuis une administration et résolues seulement quand rien d'autre n'a
@@ -25,7 +25,7 @@ fusionnée, un domaine abandonné.
 | Les domaines anciens avant le routage | Implémenté et testé |
 | Boucles, chaînes et redirections ouvertes refusées à l'enregistrement | Implémenté et testé |
 | Le journal des 404, ses filtres et sa purge | Implémenté et testé |
-| L'administration en Twig, en anglais et en français, et le menu EasyAdmin | Implémenté et testé |
+| L'administration en Twig, en anglais et en français, greffée sur les tableaux de bord d'EasyAdmin | Implémenté et testé |
 | Import et export CSV, `phil:redirects:import`, `export`, `check`, `purge-404` | Implémenté et testé |
 | Fournisseurs pour les redirections d'autres paquets | Implémenté et testé |
 

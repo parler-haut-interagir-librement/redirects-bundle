@@ -38,7 +38,7 @@ number (`https://2130706433/` is `127.0.0.1` to a browser), or a single name, is
 |---|---|
 | A source path, a target, a CSV cell | 2,048 characters; 2,064 for a cell |
 | A wildcard source | 32 segments, nine wildcards; matched without a regular expression |
-| A regular expression | off by default; `regex.max_length` characters; written by `admin.regex_role` only; never imported from the administration |
+| A regular expression | off by default; `regex.max_length` characters; written and enabled by `admin.regex_role` only; never imported from the administration |
 | A request path | longer than 2,048 characters, it matches nothing |
 | The 404 log | `capacity` entries, paths of `max_path_length` characters |
 | A CSV file | `csv.max_lines` lines; `admin.import_max_bytes` bytes from the administration |

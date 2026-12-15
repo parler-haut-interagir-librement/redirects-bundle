@@ -21,7 +21,7 @@ It is the redirect table of any site whose addresses change: a new structure, a 
 | Old domains before the routing | Implemented and tested |
 | Loops, chains and open redirects refused when saving | Implemented and tested |
 | The 404 log, its filters and its purge | Implemented and tested |
-| The administration in Twig, in English and French, and the EasyAdmin menu | Implemented and tested |
+| The administration in Twig, in English and French, grafted on the dashboards of EasyAdmin | Implemented and tested |
 | CSV import and export, `phil:redirects:import`, `export`, `check`, `purge-404` | Implemented and tested |
 | Providers for the redirects of other packages | Implemented and tested |
 

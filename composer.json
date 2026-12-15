@@ -25,7 +25,7 @@
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/url": "^0.1.6@dev",
+        "phil/url": "^0.1.6@dev || ^0.2@dev",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
@@ -40,13 +40,17 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "easycorp/easyadmin-bundle": "^5.11",
+        "easycorp/easyadmin-bundle": "^5.11.2",
         "phil/bot-detection-bundle": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
+        "symfony/browser-kit": "^8.2",
         "symfony/cache": "^8.2",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2",
         "symfony/framework-bundle": "^8.2",
+        "symfony/security-bundle": "^8.2",
         "symfony/security-core": "^8.2",
         "symfony/security-csrf": "^8.2",
         "symfony/service-contracts": "^3.8",
@@ -54,13 +58,15 @@
         "symfony/translation-contracts": "^3.8",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9",
+        "twig/extra-bundle": "^3.31",
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11"
+        "easycorp/easyadmin-bundle": "<5.11.2"
     },
     "suggest": {
-        "easycorp/easyadmin-bundle": "For the links of the administration in an EasyAdmin back office",
+        "easycorp/easyadmin-bundle": "To graft the administration on the dashboards of an EasyAdmin back office",
         "phil/bot-detection-bundle": "For the robot verdict that keeps a robot's 404 out of the log",
         "symfony/cache": "For a PSR-6 pool that keeps the table of redirects between requests",
         "symfony/console": "For phil:redirects:import, export, check and purge-404",
@@ -83,7 +89,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

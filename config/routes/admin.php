@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  *         prefix: /admin/redirects
  */
 return static function (RoutingConfigurator $routes): void {
-    $id = ['id' => '[1-9]\d{0,9}'];
+    $id = ['id' => RedirectAdminController::ID];
 
     $routes->add(RedirectAdminController::LIST_ROUTE, '/')
         ->controller([RedirectAdminController::class, 'list'])
@@ -31,12 +31,12 @@ return static function (RoutingConfigurator $routes): void {
         ->requirements($id)
         ->methods(['GET', 'POST']);
 
-    $routes->add('phil_redirects_admin_toggle', '/{id}/toggle')
+    $routes->add(RedirectAdminController::TOGGLE_ROUTE, '/{id}/toggle')
         ->controller([RedirectAdminController::class, 'toggle'])
         ->requirements($id)
         ->methods(['POST']);
 
-    $routes->add('phil_redirects_admin_delete', '/{id}/delete')
+    $routes->add(RedirectAdminController::DELETE_ROUTE, '/{id}/delete')
         ->controller([RedirectAdminController::class, 'delete'])
         ->requirements($id)
         ->methods(['POST']);
@@ -45,12 +45,12 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([NotFoundAdminController::class, 'list'])
         ->methods(['GET']);
 
-    $routes->add('phil_redirects_admin_not_found_delete', '/not-found/{id}/delete')
+    $routes->add(NotFoundAdminController::DELETE_ROUTE, '/not-found/{id}/delete')
         ->controller([NotFoundAdminController::class, 'delete'])
         ->requirements($id)
         ->methods(['POST']);
 
-    $routes->add('phil_redirects_admin_export', '/export')
+    $routes->add(TransferAdminController::EXPORT_ROUTE, '/export')
         ->controller([TransferAdminController::class, 'export'])
         ->methods(['GET']);
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e05cabcb78883d7f9f6c9015adf7c47afe184b9badb9e335307fdba03533f9a -->
+<!-- phil-dev source-sha256=24e6ed5e328538516b8e775b4a685036e24d61072b57ea4411581e46c5ec4038 -->
 # Points d'extension
 
 | Point | Comment |
@@ -53,6 +53,11 @@ Les invariants :
 - une règle fournie n'a pas d'identifiant : ses accès ne sont donc pas comptés ;
 - les vérifications d'un enregistrement tiennent compte des règles fournies : une redirection enregistrée qui ferait
   une boucle ou une chaîne avec elles est refusée.
+
+`phil/commerce-catalog-bundle` donne un tel fournisseur, `WithdrawnProductRedirects` : la page d'un produit retiré pour
+de bon renvoie vers le produit qui le remplace ou vers une autre page, par un `301`, ou répond `410 Gone` quand rien ne
+le remplace — le conseil de Google pour une page retirée exprès. Son écouteur appelle `invalidate()` quand un retrait
+change.
 
 ## Un filtre
 

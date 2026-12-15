@@ -34,8 +34,8 @@
                 <td>{{ entry.lastSeenAt|date('Y-m-d H:i', 'UTC') }}</td>
                 <td>{{ entry.referrerHost }}</td>
                 <td>
-                    <a href="{{ path('phil_redirects_admin_create', {from: entry.id}) }}">{{ 'action.redirect_this'|trans({}, 'phil_redirects') }}</a>
-                    <form method="post" action="{{ path('phil_redirects_admin_not_found_delete', {id: entry.id}) }}">
+                    <a href="{{ path(routes.create, {from: entry.id}) }}">{{ 'action.redirect_this'|trans({}, 'phil_redirects') }}</a>
+                    <form method="post" action="{{ path(routes.not_found_delete, {id: entry.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token }}">
                         <button type="submit">{{ 'action.delete'|trans({}, 'phil_redirects') }}</button>
                     </form>
@@ -47,5 +47,5 @@
         </tbody>
     </table>
 
-    {{ include('@PhilRedirects/admin/_pager.html.twig', {route: 'phil_redirects_admin_not_found'}) }}
+    {{ include('@PhilRedirects/admin/_pager.html.twig', {route: routes.not_found}) }}
 {% endblock %}

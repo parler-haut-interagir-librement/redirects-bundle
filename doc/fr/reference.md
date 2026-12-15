@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=621aa1404c39ec3d561e59d4d9c4b17db40f32dcfdd23b93a3a9fb8545a65928 -->
+<!-- phil-dev source-sha256=d61c2fc8147cef32d50a1f82d7411704c3ba34d3879b34c51cbe9d68ab0b7767 -->
 # Référence
 
 | Type | Rôle |
@@ -48,5 +48,5 @@
 | `Infrastructure\Console\ExportRedirectsCommand` | `phil:redirects:export` |
 | `Infrastructure\Console\CheckRedirectsCommand` | `phil:redirects:check` |
 | `Infrastructure\Console\PurgeNotFoundCommand` | `phil:redirects:purge-404` |
-| `Infrastructure\EasyAdmin\RedirectsAdmin` | Les liens d'un menu EasyAdmin |
+| `Infrastructure\EasyAdmin\RedirectsAdmin` | Les liens d'un menu EasyAdmin, la mise en page et les routes des pages sur un tableau de bord |
 | `Infrastructure\BotDetection\RobotVerdictFilter` | Ignore une requête qui porte le verdict de robot |

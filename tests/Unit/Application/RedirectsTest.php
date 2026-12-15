@@ -163,6 +163,31 @@ final class RedirectsTest extends TestCase
         self::assertTrue($this->redirects(regex: true)->create(new RedirectRule(SourcePattern::regex('/a+'), Target::url('/b')))->isEnabled());
     }
 
+    public function testARegularExpressionNeedsItsRoleOnTheStoredRedirect(): void
+    {
+        $redirects = $this->redirects(regex: true);
+        $regex = new RedirectRule(SourcePattern::regex('/a+'), Target::url('/b'));
+
+        $this->assertRefused('regex_role', static fn (): Redirect => $redirects->create($regex, true, false));
+        self::assertSame([], $this->repository->all());
+
+        $redirects->create($regex, false);
+        $redirects->create(self::rule('/c', '/d'), false);
+
+        $this->assertRefused('regex_role', static fn (): Redirect => $redirects->enable(1, true, false));
+        $this->assertRefused('regex_role', static fn (): Redirect => $redirects->update(1, self::rule('/a', '/b'), false, false));
+        $this->assertRefused('regex_role', static fn (): Redirect => $redirects->update(2, $regex, false, false));
+        self::assertFalse($redirects->get(1)->isEnabled());
+        self::assertSame('/a+', $redirects->get(1)->rule()->source->path);
+        self::assertSame('/c', $redirects->get(2)->rule()->source->path);
+
+        self::assertFalse($redirects->enable(1, false, false)->isEnabled());
+        self::assertTrue($redirects->enable(2, true, false)->isEnabled());
+        self::assertTrue($redirects->update(2, self::rule('/c', '/e'), true, false)->isEnabled());
+        self::assertSame('/a+', $redirects->update(1, $regex, false)->rule()->source->path);
+        self::assertTrue($redirects->enable(1, true)->isEnabled());
+    }
+
     public function testALoopOrChainIsCheckedOnlyForAnEnabledRedirect(): void
     {
         $redirects = $this->redirects();

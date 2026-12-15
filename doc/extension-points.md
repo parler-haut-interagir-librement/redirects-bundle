@@ -53,6 +53,11 @@ The invariants:
 - the checks of a save take the provided rules into account: a stored redirect that would make a loop or a chain with
   them is refused.
 
+`phil/commerce-catalog-bundle` gives such a provider, `WithdrawnProductRedirects`: the page of a product withdrawn for
+good sends to the product that replaces it or to another page, with a `301`, or answers `410 Gone` when nothing
+replaces it — Google's advice for a page removed on purpose. Its listener calls `invalidate()` when a withdrawal
+changes.
+
 ## A filter
 
 ```php

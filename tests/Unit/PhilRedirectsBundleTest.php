@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\RedirectsBundle\Tests\Unit;
 
 use Doctrine\DBAL\DriverManager;
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Phil\RedirectsBundle\Application\ChainInspector;
 use Phil\RedirectsBundle\Application\Contract\NotFoundFilter;
 use Phil\RedirectsBundle\Application\Csv\RedirectCsv;
@@ -41,6 +42,7 @@ use Phil\RedirectsBundle\Tests\Unit\Fixture\ListProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
@@ -285,13 +287,26 @@ final class PhilRedirectsBundleTest extends TestCase
 
         foreach ([RedirectAdminController::class, NotFoundAdminController::class, TransferAdminController::class] as $controller) {
             self::assertTrue($container->getDefinition($controller)->isPublic(), $controller);
-            self::assertTrue($container->getDefinition($controller)->hasTag('controller.service_arguments'), $controller);
+            self::assertSame(['controller.service_arguments' => [[]]], $container->getDefinition($controller)->getTags(), 'no back office without EasyAdminBundle');
         }
 
         $defaults = $this->load(['admin' => true, 'not_found_log' => false])->getDefinition(AdminGuard::class)->getArguments();
         self::assertSame(['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', PhilRedirectsBundle::DEFAULT_LAYOUT], \array_slice($defaults, 4));
         self::assertEquals(new Reference(NotFoundLogRepository::class), $this->load(['admin' => true, 'not_found_log' => false])->getDefinition(RedirectAdminController::class)->getArgument(3));
         self::assertSame(TransferAdminController::DEFAULT_MAX_BYTES, $this->load(['admin' => true])->getDefinition(TransferAdminController::class)->getArgument(5));
+    }
+
+    public function testWithEasyAdminThePagesAreGraftedOnTheDashboards(): void
+    {
+        $grafted = $this->load(['admin' => true], ['EasyAdminBundle' => EasyAdminBundle::class]);
+        $other = $this->load(['admin' => true], ['TwigBundle' => stdClass::class]);
+
+        foreach ([RedirectAdminController::class, NotFoundAdminController::class, TransferAdminController::class] as $controller) {
+            self::assertSame(['controller.service_arguments' => [[]], EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER => [[]]], $grafted->getDefinition($controller)->getTags(), $controller);
+            self::assertSame(['controller.service_arguments' => [[]]], $other->getDefinition($controller)->getTags(), 'other bundles graft nothing');
+        }
+
+        self::assertFalse($this->load([], ['EasyAdminBundle' => EasyAdminBundle::class])->hasDefinition(RedirectAdminController::class), 'nothing without the administration');
     }
 
     public function testAStringIsRequiredWhereOneIsExpected(): void
@@ -333,11 +348,17 @@ final class PhilRedirectsBundleTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $config
+     * @param array<string, mixed>        $config
+     * @param array<string, class-string> $bundles the bundles of the kernel, by name
      */
-    private function load(array $config): ContainerBuilder
+    private function load(array $config, ?array $bundles = null): ContainerBuilder
     {
         $container = new ContainerBuilder();
+
+        if (null !== $bundles) {
+            $container->setParameter('kernel.bundles', $bundles);
+        }
+
         $extension = new PhilRedirectsBundle()->getContainerExtension();
         self::assertNotNull($extension);
         $extension->load([$config], $container);

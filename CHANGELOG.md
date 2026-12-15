@@ -6,6 +6,55 @@ All notable changes to `phil/redirects-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.0-alpha - 2026-12-15
+
+### Security
+
+- Enabling a regular expression from the list of the administration no longer skips its role: the button of a
+  disabled regular expression turned it on for anyone with the role of the administration, without
+  `admin.regex_role`. `Redirects::create()`, `update()` and `enable()` take whether the author holds that role and
+  check it on the redirect they save; disabling one stays open to the administration.
+- Refuses `easycorp/easyadmin-bundle` before 5.11.2 when it is installed: the security release of 2026-12-15 fixes the
+  advisories on the versions up to 5.11.1, among them custom actions and nested forms that bypass
+  `setEntityPermission()` or the `EA_ACCESS_ENTITY` voters, search, filters and sorting that read restricted fields, and
+  uploaded files saved under an executable or HTML extension. The 22 advisories of 2026-12-15, all fixed in 5.11.2:
+  `GHSA-6f79-wg5c-74vr` and `GHSA-cvr9-v475-4f6g` (high); `GHSA-3cr4-466w-9j8g`, `GHSA-3mpj-pg6f-9x92`,
+  `GHSA-56hr-3hgv-4vhj`, `GHSA-5gf3-4xf8-c4gv`, `GHSA-7cqh-6xmc-mc82`, `GHSA-7jxc-c45j-363w`, `GHSA-8g6j-953x-4wh6`,
+  `GHSA-8p36-cxcp-xg24`, `GHSA-f535-mffv-3hgr`, `GHSA-gv25-jrv5-cqj3`, `GHSA-hrrm-67rx-mcwv`, `GHSA-hv2m-4qpv-pj6g`,
+  `GHSA-qgg8-6wx2-m7vw`, `GHSA-rh3m-7xvp-gfxc`, `GHSA-w7f5-c3qg-37r8`, `GHSA-wp2c-2c4w-fhmv` and `GHSA-xhhj-2rrf-xx5c`
+  (moderate); `GHSA-2jh6-r7qp-8fg4`, `GHSA-3rf5-v82h-xgqv` and `GHSA-84qg-g3px-fp77` (low).
+
+### Added
+
+- The administration in an EasyAdmin back office: with EasyAdminBundle 5.11 or later registered,
+  `RedirectAdminController`, `NotFoundAdminController` and `TransferAdminController` are grafted on every dashboard
+  through `#[AdminRoute]` (`admin_redirects_list`, `admin_redirects_not_found_list`, `admin_redirects_import` and the
+  others under a dashboard whose route is `admin`), with the same roles, token and forms, rendered in
+  `@PhilRedirects/easyadmin/layout.html.twig`; their links and the redirection after a change stay on the dashboard.
+  The bundle's own routes work as before, without EasyAdmin.
+- `RedirectsAdmin::routes()` and `RedirectsAdmin::dashboardRoute()`, the routes of a request, and
+  `RedirectsAdmin::LAYOUT`.
+- `RedirectAdminController::TOGGLE_ROUTE`, `DELETE_ROUTE` and `ID`, `NotFoundAdminController::DELETE_ROUTE` and
+  `TransferAdminController::EXPORT_ROUTE`, shared by `config/routes/admin.php` and the routes of a dashboard.
+- The administration templates receive `routes`, the route name of each page for the request.
+
+### Changed
+
+- `RedirectsAdmin::menuItems()` links to the controllers (`MenuItem::linkTo()`) instead of the bundle's routes
+  (`MenuItem::linkToRoute()`): the links open the pages inside the dashboard.
+- `AdminGuard::render()` and `AdminGuard::seeOther()` take the request first; `seeOther()` takes a page of
+  `RedirectsAdmin::ROUTES` instead of a route name.
+- The administration templates link through `routes` instead of the bundle's route names; an application that
+  overrides a page should do the same, for its links to stay on an EasyAdmin dashboard.
+- The section on the layout in [the administration documentation](doc/administration.md) describes the EasyAdmin back
+  office.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
+### Fixed
+
+- A stored redirect can be edited, enabled and disabled again: the check of a source already taken compared the
+  redirect being changed by object rather than by id, and so refused every change read back from the database.
+
 ## 0.1.4-alpha - 2026-12-11
 
 ### Security

@@ -253,6 +253,21 @@ final class AdminTest extends TestCase
         self::assertSame('/a+', $kit->redirects->get(1)->rule()->source->path);
     }
 
+    public function testARegularExpressionIsEnabledOnlyWithItsRole(): void
+    {
+        $kit = new AdminKit();
+        $kit->redirects->create(new RedirectRule(SourcePattern::regex('/a+'), Target::url('/b')), false);
+
+        $refused = $kit->redirectsController()->toggle($kit->post('/1/toggle', ['enabled' => '1']), 1);
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $refused->getStatusCode());
+        self::assertStringContainsString('Writing a regular expression needs a role you do not have.', (string) $refused->getContent());
+        self::assertFalse($kit->redirects->get(1)->isEnabled());
+
+        self::assertSame('/?done=enabled', $kit->redirectsController(['ROLE_EDITOR', 'ROLE_REGEX'])->toggle($kit->post('/1/toggle', ['enabled' => '1']), 1)->headers->get('Location'));
+        self::assertSame('/?done=disabled', $kit->redirectsController()->toggle($kit->post('/1/toggle', ['enabled' => '0']), 1)->headers->get('Location'));
+        self::assertFalse($kit->redirects->get(1)->isEnabled());
+    }
+
     public function testARegularExpressionIsLimitedInLength(): void
     {
         $kit = new AdminKit();

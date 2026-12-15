@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\RedirectsBundle;
 
+use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use Override;
 use Phil\BotDetectionBundle\Domain\Verdict\Verdict;
 use Phil\RedirectsBundle\Application\ChainInspector;
@@ -64,7 +65,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  * The table of redirects is read from the providers in their order — the redirects of the administration, kept in
  * `phil_redirect`, by default —, kept for the request and in the pool, and resolved only when a request was not found.
  * The old domains are read before the routing. The paths not found go to `phil_redirect_not_found`, without visitor
- * data. The administration, the commands and the robot verdict are wired when their packages are installed.
+ * data. The administration, the commands and the robot verdict are wired when their packages are installed; the
+ * administration is grafted on the dashboards of EasyAdmin when EasyAdminBundle is registered.
  */
 final class PhilRedirectsBundle extends AbstractBundle
 {
@@ -165,7 +167,7 @@ final class PhilRedirectsBundle extends AbstractBundle
                     ->children()
                         ->scalarNode('role')->defaultValue('ROLE_ADMIN')->cannotBeEmpty()->end()
                         ->scalarNode('regex_role')->info('The role that may write a regular expression, on top of the role.')->defaultValue('ROLE_SUPER_ADMIN')->cannotBeEmpty()->end()
-                        ->scalarNode('layout')->info('The Twig layout the pages extend; it defines the "title" and "content" blocks.')->defaultValue(self::DEFAULT_LAYOUT)->cannotBeEmpty()->end()
+                        ->scalarNode('layout')->info('The Twig layout the pages extend outside an EasyAdmin dashboard; it defines the "title" and "content" blocks.')->defaultValue(self::DEFAULT_LAYOUT)->cannotBeEmpty()->end()
                         ->integerNode('import_max_bytes')->min(1)->defaultValue(TransferAdminController::DEFAULT_MAX_BYTES)->end()
                     ->end()
                 ->end()
@@ -260,7 +262,7 @@ final class PhilRedirectsBundle extends AbstractBundle
             $services->set(PurgeNotFoundCommand::class)->args([service(NotFoundLogRepository::class), $clock, $log['retention']])->tag('console.command');
         }
 
-        $this->loadAdmin($this->section($config, 'admin'), $container, $clock);
+        $this->loadAdmin($this->section($config, 'admin'), $container, $clock, $this->isRegistered($builder, 'EasyAdminBundle'));
     }
 
     /**
@@ -340,9 +342,11 @@ final class PhilRedirectsBundle extends AbstractBundle
     }
 
     /**
+     * The pages of the administration, grafted on the dashboards of EasyAdmin when it is registered.
+     *
      * @param array<array-key, mixed> $admin
      */
-    private function loadAdmin(array $admin, ContainerConfigurator $container, ReferenceConfigurator $clock): void
+    private function loadAdmin(array $admin, ContainerConfigurator $container, ReferenceConfigurator $clock, bool $easyAdmin): void
     {
         if (!$this->bool($admin, 'enabled')) {
             return;
@@ -359,18 +363,28 @@ final class PhilRedirectsBundle extends AbstractBundle
             $this->string($admin, 'layout'),
         ]);
 
-        $services->set(RedirectAdminController::class)
-            ->args([service(AdminGuard::class), service(Redirects::class), service(RedirectRepository::class), service(NotFoundLogRepository::class)])
-            ->public()
-            ->tag('controller.service_arguments');
-        $services->set(NotFoundAdminController::class)
-            ->args([service(AdminGuard::class), service(NotFoundLogRepository::class)])
-            ->public()
-            ->tag('controller.service_arguments');
-        $services->set(TransferAdminController::class)
-            ->args([service(AdminGuard::class), service(Redirects::class), service(RedirectRepository::class), service(RedirectCsv::class), $clock, $admin['import_max_bytes']])
-            ->public()
-            ->tag('controller.service_arguments');
+        $controllers = [
+            $services->set(RedirectAdminController::class)
+                ->args([service(AdminGuard::class), service(Redirects::class), service(RedirectRepository::class), service(NotFoundLogRepository::class)]),
+            $services->set(NotFoundAdminController::class)
+                ->args([service(AdminGuard::class), service(NotFoundLogRepository::class)]),
+            $services->set(TransferAdminController::class)
+                ->args([service(AdminGuard::class), service(Redirects::class), service(RedirectRepository::class), service(RedirectCsv::class), $clock, $admin['import_max_bytes']]),
+        ];
+
+        foreach ($controllers as $controller) {
+            $controller->public()->tag('controller.service_arguments');
+
+            // The same pages grafted on every dashboard of an EasyAdmin back office, through #[AdminRoute].
+            if ($easyAdmin && class_exists(EasyAdminBundle::class)) {
+                $controller->tag(EasyAdminBundle::TAG_ADMIN_ROUTE_CONTROLLER);
+            }
+        }
+    }
+
+    private function isRegistered(ContainerBuilder $builder, string $bundle): bool
+    {
+        return $builder->hasParameter('kernel.bundles') && \array_key_exists($bundle, (array) $builder->getParameter('kernel.bundles'));
     }
 
     /**

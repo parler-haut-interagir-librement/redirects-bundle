@@ -8,7 +8,7 @@
 
     {% if done %}<p role="status">{{ ('done.' ~ done)|trans({}, 'phil_redirects') }}</p>{% endif %}
 
-    <p><a href="{{ path('phil_redirects_admin_create') }}">{{ 'action.new'|trans({}, 'phil_redirects') }}</a></p>
+    <p><a href="{{ path(routes.create) }}">{{ 'action.new'|trans({}, 'phil_redirects') }}</a></p>
 
     <form method="get" role="search">
         <label for="phil-redirects-q">{{ 'action.search'|trans({}, 'phil_redirects') }}</label>
@@ -42,13 +42,13 @@
                 <td>{{ redirect.hits }}</td>
                 <td>{% if redirect.lastHitAt %}{{ redirect.lastHitAt|date('Y-m-d H:i', 'UTC') }}{% endif %}</td>
                 <td>
-                    <a href="{{ path('phil_redirects_admin_edit', {id: redirect.id}) }}">{{ 'action.edit'|trans({}, 'phil_redirects') }}</a>
-                    <form method="post" action="{{ path('phil_redirects_admin_toggle', {id: redirect.id}) }}">
+                    <a href="{{ path(routes.edit, {id: redirect.id}) }}">{{ 'action.edit'|trans({}, 'phil_redirects') }}</a>
+                    <form method="post" action="{{ path(routes.toggle, {id: redirect.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token }}">
                         <input type="hidden" name="enabled" value="{{ redirect.enabled ? '0' : '1' }}">
                         <button type="submit">{{ (redirect.enabled ? 'action.disable' : 'action.enable')|trans({}, 'phil_redirects') }}</button>
                     </form>
-                    <form method="post" action="{{ path('phil_redirects_admin_delete', {id: redirect.id}) }}">
+                    <form method="post" action="{{ path(routes.delete, {id: redirect.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token }}">
                         <button type="submit">{{ 'action.delete'|trans({}, 'phil_redirects') }}</button>
                     </form>
@@ -60,5 +60,5 @@
         </tbody>
     </table>
 
-    {{ include('@PhilRedirects/admin/_pager.html.twig', {route: 'phil_redirects_admin_list'}) }}
+    {{ include('@PhilRedirects/admin/_pager.html.twig', {route: routes.list}) }}
 {% endblock %}

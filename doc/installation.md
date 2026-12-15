@@ -19,7 +19,7 @@ Optional packages, each enabling one part:
 | `symfony/console` | The four commands. |
 | `symfony/cache` (or any PSR-6 pool) | The table kept between requests. |
 | `twig/twig`, `symfony/twig-bundle`, `symfony/translation`, `symfony/security-core`, `symfony/security-csrf` | The administration. |
-| `easycorp/easyadmin-bundle` | The links of the administration in an EasyAdmin menu. |
+| `easycorp/easyadmin-bundle` | The administration grafted on the dashboards of an EasyAdmin back office, and the links of its menu. |
 | `phil/bot-detection-bundle` | The robot verdict that keeps a robot out of the 404 log. |
 
 ## Install with Composer

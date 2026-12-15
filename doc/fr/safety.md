@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43a261be04ad6ee3defd2c3d9d4780e860174510c8f342b3955c1ceff62078b8 -->
+<!-- phil-dev source-sha256=4329576b0cc9952db5a223ca233006f139332f5c699764c276aeaec6e6807b24 -->
 # Sécurité
 
 ## Boucles et chaînes
@@ -41,7 +41,7 @@ nom d'utilisateur) ne permet rien.
 |---|---|
 | Un chemin source, une cible, une cellule CSV | 2 048 caractères ; 2 064 pour une cellule |
 | Une source à joker | 32 segments, neuf jokers ; comparée sans expression régulière |
-| Une expression régulière | désactivée par défaut ; `regex.max_length` caractères ; écrite par `admin.regex_role` seulement ; jamais importée depuis l'administration |
+| Une expression régulière | désactivée par défaut ; `regex.max_length` caractères ; écrite et activée par `admin.regex_role` seulement ; jamais importée depuis l'administration |
 | Un chemin de requête | au-delà de 2 048 caractères, il ne correspond à rien |
 | Le journal des 404 | `capacity` entrées, des chemins de `max_path_length` caractères |
 | Un fichier CSV | `csv.max_lines` lignes ; `admin.import_max_bytes` octets depuis l'administration |

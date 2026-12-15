@@ -77,6 +77,16 @@ final class RedirectsBundleTest extends FunctionalTestCase
         self::assertStringContainsString('/old-page', (string) $list->getContent());
     }
 
+    public function testAStoredRedirectIsChangedInPlace(): void
+    {
+        $this->post('/admin/redirects/new', ['source' => '/old-page', 'kind' => 'exact', 'target' => '/page/new', 'status' => '301', 'query' => 'drop', 'enabled' => '1']);
+        $id = $this->number($this->connection()->fetchOne('SELECT id FROM phil_redirect'));
+
+        self::assertSame('/admin/redirects/?done=disabled', $this->post('/admin/redirects/'.$id.'/toggle', ['enabled' => '0'])->headers->get('Location'));
+        self::assertSame('/admin/redirects/?done=updated', $this->post('/admin/redirects/'.$id.'/edit', ['source' => '/old-page', 'kind' => 'exact', 'target' => '/page/newer', 'status' => '302', 'query' => 'drop', 'enabled' => '1'])->headers->get('Location'));
+        self::assertSame('/page/newer', $this->request('GET', '/old-page')->headers->get('Location'));
+    }
+
     public function testTheListsReadTheirPageAsAWholeNumberWithinBounds(): void
     {
         $this->request('GET', '/gone-page');

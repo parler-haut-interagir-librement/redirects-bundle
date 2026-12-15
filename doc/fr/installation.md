@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=359a30791f3096f11b48ecc4b2210d15ab667d3b7a38429560c9c7e52228d254 -->
+<!-- phil-dev source-sha256=06fb8682ef1c46c432076e109e95232999283a8f1ea5e10b00a296931a9bca4e -->
 # Installation
 
 ## Prérequis
@@ -20,7 +20,7 @@ Les paquets facultatifs activent chacun une partie :
 | `symfony/console` | Les quatre commandes. |
 | `symfony/cache` (ou tout pool PSR-6) | La table gardée d'une requête à l'autre. |
 | `twig/twig`, `symfony/twig-bundle`, `symfony/translation`, `symfony/security-core`, `symfony/security-csrf` | L'administration. |
-| `easycorp/easyadmin-bundle` | Les liens de l'administration dans un menu EasyAdmin. |
+| `easycorp/easyadmin-bundle` | L'administration greffée sur les tableaux de bord d'une interface d'administration EasyAdmin, et les liens de son menu. |
 | `phil/bot-detection-bundle` | Le verdict de robot qui tient un robot hors du journal des 404. |
 
 ## Installer avec Composer

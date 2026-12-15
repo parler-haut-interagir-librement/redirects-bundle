@@ -1,0 +1,14 @@
+{#
+ # The administration of the redirects inside an EasyAdmin back office. The pages fill "title" and "content", and
+ # EasyAdmin's layout has a "content" block of its own, around its header and its "main" block: a page extending
+ # EasyAdmin's page directly would replace that frame. So the two blocks are rendered here first, then put in
+ # EasyAdmin's content page by an embed, whose blocks the pages cannot reach: the title as the page's, the content as
+ # its main block. The pages keep their own heading, so EasyAdmin's content header is left out.
+ #}
+{% set redirects_title %}{% block title %}{{ 'title.redirects'|trans({}, 'phil_redirects') }}{% endblock %}{% endset %}
+{% set redirects_content %}{% block content %}{% endblock %}{% endset %}
+{% embed '@EasyAdmin/page/content.html.twig' %}
+    {% block page_title %}{{ redirects_title }}{% endblock %}
+    {% block content_header_wrapper %}{% endblock %}
+    {% block main %}{{ redirects_content }}{% endblock %}
+{% endembed %}
