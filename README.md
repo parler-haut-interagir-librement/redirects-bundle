@@ -1,5 +1,7 @@
 # phil/redirects-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/redirects-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/redirects-bundle)
+
 **Redirects for Symfony, managed from an administration and resolved only when nothing else answered.**
 
 phil/redirects-bundle keeps the redirects of a site that moved: `301`, `302`, `307`, `308` and `410 Gone`, from an
@@ -76,7 +78,7 @@ $redirects->create(new RedirectRule(SourcePattern::wildcard('/blog/*/**'), Targe
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.5 or later and `phil/url` 0.1.6, which requires the intl,
+PHP 8.5 or later, Symfony 8.2.2 or later, Doctrine DBAL 4.5 or later and `phil/url` 0.1.6, which requires the intl,
 mbstring and URI extensions. The console, Twig, the security, the translator, a PSR-6 pool, EasyAdmin and
 `phil/bot-detection-bundle` are optional.
 

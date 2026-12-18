@@ -1,0 +1,40 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "9e56ee8cff",
+            "severity": "critical",
+            "type": "security",
+            "title": "SQL Injection: String concatenation in DbalNotFoundLog::count()",
+            "file": "packages/redirects-bundle/src/Infrastructure/Doctrine/DbalNotFoundLog.php"
+        },
+        {
+            "id": "0ad009c4a2",
+            "severity": "critical",
+            "type": "security",
+            "title": "SQL Injection: String concatenation in DbalRedirectRepository::count()",
+            "file": "packages/redirects-bundle/src/Infrastructure/Doctrine/DbalRedirectRepository.php"
+        }
+    ]
+}

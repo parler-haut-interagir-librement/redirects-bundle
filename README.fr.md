@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=090677d12850a84e3a690283579f01e8e1f53fc360d6ce161d24af6290c00152 -->
+<!-- phil-dev source-sha256=c2ebcae3e29cbf971b194a6aab8e09f050f01541f5093b4de6c50c6a5061a940 -->
 # phil/redirects-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/redirects-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/redirects-bundle)
 
 **Des redirections pour Symfony, gérées depuis une administration et résolues seulement quand rien d'autre n'a
 répondu.**
@@ -80,7 +82,7 @@ $redirects->create(new RedirectRule(SourcePattern::wildcard('/blog/*/**'), Targe
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Doctrine DBAL 4.5 ou plus récent et `phil/url` 0.1.6, qui requiert
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent, Doctrine DBAL 4.5 ou plus récent et `phil/url` 0.1.6, qui requiert
 les extensions intl, mbstring et URI. La console, Twig, la sécurité, le traducteur, un pool PSR-6, EasyAdmin et
 `phil/bot-detection-bundle` sont facultatifs.
 

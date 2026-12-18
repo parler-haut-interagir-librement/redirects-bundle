@@ -25,7 +25,7 @@
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/url": "^0.1.6@dev || ^0.2@dev",
+        "phil/url": "^0.1.6@dev || ^0.2@dev || ^0.3@dev",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
@@ -58,12 +58,13 @@
         "symfony/translation-contracts": "^3.8",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-twig-component": "^3.9",
+        "symfony/ux-twig-component": "^3.9.1",
         "twig/extra-bundle": "^3.31",
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11.2"
+        "easycorp/easyadmin-bundle": "<5.11.2",
+        "symfony/security-core": "<8.2.2"
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "To graft the administration on the dashboards of an EasyAdmin back office",

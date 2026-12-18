@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c62587854cff87252eecfb04f1fd3c3300a88f20ed6e806643bcc7a705a9f26f -->
+<!-- phil-dev source-sha256=e1509c837c98f7d4b85aceaf193f1dc54b9a84938f878fc1d9941aaf911c837f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/redirects-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.2-alpha - 2026-12-18
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.6 et 0.2.
+
+### Sécurité
+
+- Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/security-core` `CVE-2026-149612`,
+  `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.2.1-alpha - 2026-12-16
 
