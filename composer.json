@@ -60,11 +60,12 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
         "twig/extra-bundle": "^3.31",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "conflict": {
         "easycorp/easyadmin-bundle": "<5.11.2",
-        "symfony/security-core": "<8.2.2"
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "To graft the administration on the dashboards of an EasyAdmin back office",

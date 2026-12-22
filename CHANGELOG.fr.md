@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1509c837c98f7d4b85aceaf193f1dc54b9a84938f878fc1d9941aaf911c837f -->
+<!-- phil-dev source-sha256=8e3d886244742b0075c863d17de7a07e561454886be6a671e64702b580545fd8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/redirects-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.3-alpha - 2026-12-22
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.2.2-alpha - 2026-12-18
 
