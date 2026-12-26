@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4329576b0cc9952db5a223ca233006f139332f5c699764c276aeaec6e6807b24 -->
+<!-- phil-dev source-sha256=707011ad624a7865b8718361e1deac422188abc2ba5bf3b76d3aa240a05465ac -->
 # Sécurité
 
 ## Boucles et chaînes
@@ -56,5 +56,5 @@ d'une liste fixe, et n'est jamais ce qu'un lien forgé place dans la chaîne de 
 
 ## Les formules d'un tableur
 
-Une cellule CSV qu'un tableur lirait comme une formule — qui commence par `=`, `+`, `-` ou `@` — est écrite après une
-`'`, que l'import retire de nouveau.
+Une cellule CSV qu'un tableur lirait comme une formule — qui commence par `=`, `+`, `-` ou `@`, l'un de ces signes en
+pleine largeur, une tabulation ou un retour à la ligne — est écrite après une `'`, que l'import retire de nouveau.

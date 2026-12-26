@@ -28,6 +28,12 @@ final readonly class RedirectCsv
 
     private const int MAX_CELL = Target::MAX_LENGTH + 16;
 
+    /**
+     * What a spreadsheet reads as the start of a formula, as a pattern; the bytes are those of the full-width signs,
+     * which some read as the ASCII ones.
+     */
+    private const string FORMULA_START = '(?:[=+\-@\t\r\n]|\xEF\xBC[\x9D\x8B\x8D\xA0])';
+
     public function __construct(
         private int $maxLines = self::DEFAULT_MAX_LINES,
     ) {
@@ -151,11 +157,11 @@ final readonly class RedirectCsv
 
     private function escaped(string $cell): string
     {
-        return '' !== $cell && str_contains('=+-@', $cell[0]) ? "'".$cell : $cell;
+        return 1 === preg_match('/^'.self::FORMULA_START.'/', $cell) ? "'".$cell : $cell;
     }
 
     private function unescaped(string $cell): string
     {
-        return \strlen($cell) > 1 && "'" === $cell[0] && str_contains('=+-@', $cell[1]) ? substr($cell, 1) : $cell;
+        return 1 === preg_match("/^'".self::FORMULA_START.'/', $cell) ? substr($cell, 1) : $cell;
     }
 }

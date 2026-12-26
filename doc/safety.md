@@ -52,5 +52,5 @@ in the query string. The responses are `Cache-Control: no-store`.
 
 ## A spreadsheet's formulas
 
-A CSV cell that a spreadsheet would read as a formula — starting with `=`, `+`, `-` or `@` — is written after a `'`,
-which the import removes again.
+A CSV cell that a spreadsheet would read as a formula — starting with `=`, `+`, `-` or `@`, one of these
+signs in full width, a tab or a line break — is written after a `'`, which the import removes again.

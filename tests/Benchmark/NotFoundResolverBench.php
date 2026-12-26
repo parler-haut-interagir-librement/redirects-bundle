@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\RedirectsBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Revs;
 use Phil\RedirectsBundle\Application\LocationBuilder;
 use Phil\RedirectsBundle\Application\RedirectResolver;
 use Phil\RedirectsBundle\Application\RedirectTable;
@@ -64,9 +65,7 @@ final class NotFoundResolverBench
         $this->resolver->resolve('www.example.com', '/section-12/nothing/here');
     }
 
-    /**
-     * @Revs(5)
-     */
+    #[Revs(5)]
     public function benchBuildTable(): void
     {
         RedirectTable::of($this->rules);

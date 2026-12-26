@@ -40,6 +40,23 @@ final class RedirectCsvTest extends TestCase
         self::assertEquals([2 => new RedirectDraft('=a', '/b', '301', 'regex', '', 'drop', 'fr', false)], $lines);
     }
 
+    public function testEveryFormulaStartIsGuardedAndReadBack(): void
+    {
+        foreach (['=', '-', '@', "\u{FF1D}", "\u{FF0B}", "\u{FF0D}", "\u{FF20}"] as $start) {
+            $csv = $this->written([new Redirect(new RedirectRule(SourcePattern::regex($start.'a'), Target::url('/b')), true, new DateTimeImmutable(), 1)]);
+
+            self::assertStringContainsString("\n'".$start.'a,/b,', $csv);
+            self::assertEquals([2 => new RedirectDraft($start.'a', '/b', '301', 'regex')], iterator_to_array(new RedirectCsv()->read($csv)));
+        }
+
+        // A file another tool guarded, whose cell starts with what no pattern written here does.
+        foreach (['+', "\t", "\r", "\n"] as $start) {
+            self::assertEquals([2 => new RedirectDraft($start.'a')], iterator_to_array(new RedirectCsv()->read("source\n\"'".$start."a\"\n")));
+        }
+
+        self::assertEquals([2 => new RedirectDraft("'a")], iterator_to_array(new RedirectCsv()->read("source\n'a\n")));
+    }
+
     public function testTheColumnsAreReadByNameWithDefaults(): void
     {
         $csv = "\u{FEFF}Target , SOURCE,extra\n/b,/a,x\n\n,/c\n/d,/e,y,z\n";
