@@ -18,8 +18,9 @@ final readonly class PageQuery
      */
     public int $page;
 
-    public function __construct(int $page = 1)
+    public function __construct(int|string $page = 1)
     {
-        $this->page = max(1, min($page, self::MAX_PAGE));
+        // The Serializer refuses a string of digits past PHP_INT_MAX as an integer: it is read here, and bounded.
+        $this->page = ctype_digit((string) $page) ? max(1, min((int) $page, self::MAX_PAGE)) : 1;
     }
 }

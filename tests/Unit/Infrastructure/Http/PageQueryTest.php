@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 final class PageQueryTest extends TestCase
 {
     /**
-     * @return iterable<string, array{int, int}>
+     * @return iterable<string, array{int|string, int}>
      */
     public static function pages(): iterable
     {
@@ -28,10 +28,15 @@ final class PageQueryTest extends TestCase
         yield 'the last' => [PageQuery::MAX_PAGE, PageQuery::MAX_PAGE];
         yield 'past the last' => [PageQuery::MAX_PAGE + 1, PageQuery::MAX_PAGE];
         yield 'the largest integer' => [\PHP_INT_MAX, PageQuery::MAX_PAGE];
+        yield 'digits' => ['2', 2];
+        yield 'digits past the largest integer' => ['99999999999999999999', PageQuery::MAX_PAGE];
+        yield 'a word' => ['abc', 1];
+        yield 'digits and a word' => ['2abc', 1];
+        yield 'nothing' => ['', 1];
     }
 
     #[DataProvider('pages')]
-    public function testAPageIsKeptWithinItsBounds(int $asked, int $read): void
+    public function testAPageIsKeptWithinItsBounds(int|string $asked, int $read): void
     {
         self::assertSame($read, new PageQuery($asked)->page);
     }

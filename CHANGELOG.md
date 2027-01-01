@@ -6,6 +6,13 @@ All notable changes to `phil/redirects-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.5-alpha - 2027-01-01
+
+### Fixed
+
+- A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
+  again: the Serializer of Symfony 8.2.3 refuses it, and the first page was shown.
+
 ## 0.2.4-alpha - 2026-12-26
 
 ### Security
